@@ -21,4 +21,3 @@ Thumbs.db
 data/activity.log
 data/*.corrupt_*
 data/*.tmp
-data/exports/

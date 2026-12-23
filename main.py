@@ -14,7 +14,6 @@ from services import (
     AttendanceService,
     CORE_SUBJECTS,
     InternshipService,
-    KaggleDatasetService,
     PerformanceService,
     StudentService,
 )
@@ -44,18 +43,17 @@ from utils.validation import (
 
 LINE = "=" * 68
 SUB_LINE = "-" * 68
-DATA_FILES = ("students.json", "internships.json", "attendance.json", "performance.json", "dataset_summary.json")
+DATA_FILES = ("students.json", "internships.json", "attendance.json", "performance.json")
 
 
 class ManagementApp:
-    """Menu-driven console controller coordinating all service layers."""
+    """Menu-driven console controller coordinating all four service layers."""
 
     def __init__(self) -> None:
         self.student_service = StudentService()
         self.internship_service = InternshipService()
         self.attendance_service = AttendanceService()
         self.performance_service = PerformanceService()
-        self.dataset_service = KaggleDatasetService()
         append_log("Application started.")
 
     # ------------------------------------------------------------------
@@ -754,221 +752,6 @@ class ManagementApp:
             print(f"    - {course}: {count}")
 
     # ------------------------------------------------------------------
-    # 10. Kaggle Dataset Explorer (data/raw/student_performance.csv)
-    # ------------------------------------------------------------------
-    def handle_kaggle_dataset(self) -> None:
-        if not self.dataset_service.exists():
-            self.print_header("10. KAGGLE DATASET EXPLORER")
-            print(f"  [Not Found] Expected CSV at: {self.dataset_service.csv_path}")
-            return
-
-        while True:
-            self.print_header("10. KAGGLE DATASET EXPLORER (1M STUDENT RECORDS)")
-            print("  Source: data/raw/student_performance.csv (Read-Only Original)")
-            print("  1. View Dataset Summary & Column Analysis (Cached JSON)")
-            print("  2. View Records (Paginated)")
-            print("  3. Search Record by Dataset Student ID (1 - 1,000,000)")
-            print("  4. Filter Records (Grade / Score / Attendance / Study Hours)")
-            print("  5. Top 10 Performers (Streaming Heapq)")
-            print("  6. Lowest 10 Performers (Streaming Heapq)")
-            print("  7. Grade Distribution & Attendance Bands")
-            print("  8. Recompute Full Analysis from Raw CSV -> Save JSON")
-            print("  0. Back to Main Menu")
-            choice = prompt_choice("  Enter option: ", ("1", "2", "3", "4", "5", "6", "7", "8", "0"))
-
-            match choice:
-                case "1":
-                    self._show_dataset_summary()
-                case "2":
-                    self._view_dataset_page()
-                case "3":
-                    self._search_dataset_id()
-                case "4":
-                    self._filter_dataset_records()
-                case "5":
-                    self._show_dataset_extremes(highest=True)
-                case "6":
-                    self._show_dataset_extremes(highest=False)
-                case "7":
-                    self._show_dataset_distributions()
-                case "8":
-                    print("\n  Scanning raw CSV and recomputing summary (may take ~30 seconds)...")
-                    summary = self.dataset_service.analyze_and_cache_summary()
-                    print(f"  [Success] Analyzed {summary['total_rows']:,} rows and updated data/dataset_summary.json.")
-                case "0":
-                    return
-
-    def _format_dataset_rows(self, records: list[dict]) -> list[list[str]]:
-        return [
-            [
-                str(r["student_id"]),
-                f"{r['weekly_self_study_hours']:.1f}",
-                f"{r['attendance_percentage']:.1f}%",
-                f"{r['class_participation']:.1f}",
-                f"{r['total_score']:.1f}",
-                r["grade"],
-            ]
-            for r in records
-        ]
-
-    def _show_dataset_summary(self) -> None:
-        summary = self.dataset_service.load_summary()
-        print("\n  Dataset Metadata:")
-        print(f"    File Location   : {summary['dataset_file']}")
-        print(f"    File Size       : {summary['file_size_bytes']:,} bytes ({summary['file_size_mb']} MB)")
-        print(f"    Total Rows      : {summary['total_rows']:,}")
-        print(f"    Total Columns   : {summary['column_count']}")
-        print(f"    Duplicate IDs   : {summary['duplicate_student_ids']:,}")
-        print(f"    ID Range        : {summary['id_range']['min']} to {summary['id_range']['max']}")
-        print(f"    SHA-256         : {summary['sha256'][:24]}...")
-        print(f"    Cached On       : {summary['generated_on']}")
-
-        col_rows = [
-            [
-                col,
-                info["data_type"],
-                f"{info['missing']:,}",
-                str(info.get("min", "-")),
-                str(info.get("max", "-")),
-                str(info.get("mean", "-")),
-            ]
-            for col, info in summary["columns"].items()
-        ]
-        self.print_table(
-            ("Column", "Type", "Missing", "Min", "Max", "Mean"),
-            col_rows,
-            title="Column Profile (All 1,000,000 Rows)",
-        )
-
-        corr = summary.get("correlations_with_total_score", {})
-        print("\n  Pearson Correlation with total_score:")
-        for feature, r_val in corr.items():
-            print(f"    - {feature:<25}: r = {r_val:+.4f}")
-
-    def _view_dataset_page(self) -> None:
-        page = prompt_validated("  Enter page number [1]: ", lambda v: validate_positive_int(v, "Page", 1), default=1)
-        page_size = prompt_validated(
-            "  Rows per page (1-50) [15]: ",
-            lambda v: validate_age(v, 1, 50),
-            default=15,
-        )
-        rows = self.dataset_service.get_page(page=page, page_size=page_size)
-        if not rows:
-            print("  No records found on that page.")
-            return
-        self.print_table(
-            ("ID", "Study Hrs/Wk", "Attendance", "Participation", "Score", "Grade"),
-            self._format_dataset_rows(rows),
-            title=f"Kaggle Dataset - Page {page} (showing {len(rows)} row(s))",
-        )
-
-    def _search_dataset_id(self) -> None:
-        raw_id = prompt_validated(
-            "  Enter Dataset Student ID (1-1000000): ",
-            lambda v: validate_positive_int(v, "Student ID", 1),
-        )
-        try:
-            record = self.dataset_service.search_by_id(raw_id)
-        except (RecordNotFoundError, ValidationError) as error:
-            print(f"  [Not Found] {error}")
-            return
-
-        print("\n  [Kaggle Dataset Record]")
-        print(f"    Student ID              : {record['student_id']}")
-        print(f"    Weekly Self-Study Hours : {record['weekly_self_study_hours']:.1f}")
-        print(f"    Attendance Percentage   : {record['attendance_percentage']:.1f}%")
-        print(f"    Class Participation     : {record['class_participation']:.1f} / 10")
-        print(f"    Total Score             : {record['total_score']:.1f} / 100")
-        print(f"    Grade                   : {record['grade']}")
-
-        export_opt = input("\n  Export this record to JSON in data/exports/? (y/N): ").strip().lower()
-        if export_opt == "y":
-            out_path = self.dataset_service.export_records_to_json([record], label=f"student_{raw_id}")
-            print(f"  [Success] Exported to {out_path}")
-
-    def _filter_dataset_records(self) -> None:
-        print("  Leave any filter blank to skip it.")
-        grade = input("  Grade (A/B/C/D/F): ").strip().upper() or None
-        min_score_raw = input("  Minimum Total Score (0-100): ").strip()
-        min_att_raw = input("  Minimum Attendance % (0-100): ").strip()
-        min_study_raw = input("  Minimum Weekly Study Hours: ").strip()
-        try:
-            min_score = float(min_score_raw) if min_score_raw else None
-            min_att = float(min_att_raw) if min_att_raw else None
-            min_study = float(min_study_raw) if min_study_raw else None
-        except ValueError:
-            print("  [Invalid Input] Numeric filters must be valid numbers.")
-            return
-
-        limit = prompt_validated(
-            "  Max sample rows to display (1-50) [15]: ",
-            lambda v: validate_age(v, 1, 50),
-            default=15,
-        )
-        print("  Scanning dataset...")
-        try:
-            sample_rows, total_matches = self.dataset_service.filter_records(
-                grade=grade,
-                min_score=min_score,
-                min_attendance=min_att,
-                min_study_hours=min_study,
-                limit=limit,
-            )
-        except ValidationError as error:
-            print(f"  [Invalid Input] {error}")
-            return
-
-        self.print_table(
-            ("ID", "Study Hrs/Wk", "Attendance", "Participation", "Score", "Grade"),
-            self._format_dataset_rows(sample_rows),
-            title=f"Filtered Results (Total Matches: {total_matches:,} | Showing First {len(sample_rows)})",
-        )
-        if sample_rows:
-            export_opt = input("\n  Export displayed sample rows to JSON? (y/N): ").strip().lower()
-            if export_opt == "y":
-                out_path = self.dataset_service.export_records_to_json(sample_rows, label="filtered_sample")
-                print(f"  [Success] Exported to {out_path}")
-
-    def _show_dataset_extremes(self, highest: bool = True) -> None:
-        label = "Top 10 Highest" if highest else "Bottom 10 Lowest"
-        print(f"\n  Scanning dataset for {label} performers...")
-        records = self.dataset_service.get_extreme_performers(count=10, highest=highest)
-        self.print_table(
-            ("ID", "Study Hrs/Wk", "Attendance", "Participation", "Score", "Grade"),
-            self._format_dataset_rows(records),
-            title=f"Kaggle Dataset - {label} Performers",
-        )
-
-    def _show_dataset_distributions(self) -> None:
-        summary = self.dataset_service.load_summary()
-        grade_rows = [
-            [
-                grade,
-                f"{info['count']:,}",
-                f"{info['percentage']:.2f}%",
-                f"{info['avg_score']:.2f}",
-                f"{info['avg_study_hours']:.2f}",
-                f"{info['avg_attendance']:.2f}%",
-                f"{info['avg_participation']:.2f}",
-            ]
-            for grade, info in summary["grade_distribution"].items()
-        ]
-        self.print_table(
-            ("Grade", "Students", "Share", "Avg Score", "Avg Study", "Avg Attend", "Avg Part"),
-            grade_rows,
-            title="Grade Distribution & Average Metrics",
-        )
-
-        total = summary["total_rows"] or 1
-        bands = summary["attendance_bands"]
-        band_rows = [
-            ["Below 75% (At Risk)", f"{bands['below_75']:,}", f"{(bands['below_75'] / total) * 100:.2f}%"],
-            ["75% to 89.9%", f"{bands['75_to_89.9']:,}", f"{(bands['75_to_89.9'] / total) * 100:.2f}%"],
-            ["90% to 100%", f"{bands['90_to_100']:,}", f"{(bands['90_to_100'] / total) * 100:.2f}%"],
-        ]
-        self.print_table(("Attendance Band", "Students", "Share"), band_rows, title="Attendance Band Breakdown")
-
-    # ------------------------------------------------------------------
     # Main application loop
     # ------------------------------------------------------------------
     def run(self) -> None:
@@ -984,11 +767,10 @@ class ManagementApp:
             print("  7. Marks and Performance Management")
             print("  8. Search Student by ID")
             print("  9. File Storage, Reports & Activity Log")
-            print(" 10. Kaggle Dataset Explorer (1,000,000 Records)")
             print("  0. Exit")
             print(SUB_LINE)
 
-            choice = input("  Enter your choice (0-10): ").strip()
+            choice = input("  Enter your choice (0-9): ").strip()
             match choice:
                 case "1":
                     self.handle_register_student()
@@ -1008,8 +790,6 @@ class ManagementApp:
                     self.handle_search_by_id()
                 case "9":
                     self.handle_storage_and_reports()
-                case "10":
-                    self.handle_kaggle_dataset()
                 case "0":
                     self.student_service.save()
                     self.internship_service.save()
@@ -1019,7 +799,7 @@ class ManagementApp:
                     print("\n  All data saved. Thank you for using the system. Goodbye!\n")
                     break
                 case _:
-                    print("\n  [Invalid Choice] Please enter a number from 0 to 10.")
+                    print("\n  [Invalid Choice] Please enter a number from 0 to 9.")
 
 
 def main() -> None:

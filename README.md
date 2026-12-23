@@ -38,7 +38,6 @@ In addition to the main system, this repository includes all **13 mandatory prac
 8. **Search Student by ID** – Consolidated student profile displaying personal details, linked internships, attendance summary, and academic performance.
 9. **File Storage & Reports** – System dashboard summary, JSON file status monitor, manual save/reload, and timestamped activity log (`data/activity.log`).
 10. **Menu-Driven User Interface** – Clean numbered menus powered by `while` loops and `match-case` statements with graceful error recovery.
-11. **Kaggle Dataset Explorer (1,000,000 Records)** – Stream, paginate, search by `student_id`, filter by grade/score/attendance/study hours, inspect Top/Bottom 10 performers (`heapq`), view cached statistics, and export filtered subsets to JSON—without altering the raw CSV or loading all 1 million rows into memory.
 
 ---
 
@@ -47,13 +46,8 @@ In addition to the main system, this repository includes all **13 mandatory prac
 - **Language:** Python 3.10+ (uses `match-case` syntax; verified on Python 3.13.2)
 - **Libraries (Standard Library Only):**
   - `abc` (Abstract Base Classes)
-  - `collections` (`Counter` for dataset profiling)
-  - `csv` (Streaming `csv.DictReader` over the 1M-row Kaggle dataset)
   - `datetime` (Dates, timestamps, duration calculations)
-  - `hashlib` (SHA-256 integrity checksum for the raw Kaggle CSV)
-  - `heapq` (Single-pass Top-10 / Bottom-10 performer queries)
-  - `json` (Persistent structured storage, cached summary & filtered exports)
-  - `math` (Pearson correlation calculation)
+  - `json` (Persistent structured storage)
   - `os` (Safe file paths and atomic file replacement)
   - `re` (Regular expression validation)
   - `typing` (Type hints for clarity)
@@ -81,8 +75,7 @@ Student_Internship_Management_System/
 │   ├── student_service.py               # Student CRUD, StudentIterator, generator
 │   ├── internship_service.py            # Programs, enrollment, set analytics
 │   ├── attendance_service.py            # Attendance tracking & low-attendance alerts
-│   ├── performance_service.py           # Recursive totals, grades, lambda leaderboard
-│   └── dataset_service.py               # Streaming Kaggle CSV reader, analyzer & JSON exporter
+│   └── performance_service.py           # Recursive totals, grades, lambda leaderboard
 │
 ├── utils/
 │   ├── __init__.py
@@ -91,10 +84,7 @@ Student_Internship_Management_System/
 │   └── file_handler.py                  # Safe JSON I/O & append-mode activity log
 │
 ├── data/
-│   ├── raw/
-│   │   └── student_performance.csv      # Preserved original Kaggle dataset (1,000,000 rows, 26.71 MB)
-│   ├── dataset_summary.json             # Cached full analysis generated from the raw CSV
-│   ├── students.json                    # Persistent managed student records (CRUD)
+│   ├── students.json                    # Persistent student records
 │   ├── internships.json                 # Persistent programs & enrollments
 │   ├── attendance.json                  # Persistent date-wise attendance
 │   └── performance.json                 # Persistent subject-wise marks
@@ -175,66 +165,11 @@ python practical_tasks/task_13_menu_driven.py
 
 ---
 
-## 9. Kaggle Dataset Integration & Documentation
-
-### Data Transparency
-This project clearly separates two data sources:
-1. **Kaggle Dataset (`data/raw/student_performance.csv`)** – The untouched original CSV provided by the user containing **1,000,000 records** (read-only; never overwritten or replaced). Because the source file only contains numeric metrics and grades (no personal names, emails, or phone numbers), **no fake names or personal details are invented** when displaying or exporting Kaggle records.
-2. **Managed Institute Records (`data/students.json`, `internships.json`, `attendance.json`, `performance.json`)** – Local sample records used to exercise full CRUD registration, internship enrollment, daily attendance, and subject-wise marks workflows.
-
-### Source, Size & License
-- **Dataset Title:** Student Performance Dataset
-- **Author:** Nabeel Qureshi (`nabeelqureshitiii`)
-- **Source URL:** https://www.kaggle.com/datasets/nabeelqureshitiii/student-performance-dataset
-- **License:** Check the **Data Card** metadata sidebar on the Kaggle dataset page linked above for the exact license terms.
-- **Data Nature:** Large-scale **synthetic** student performance benchmark dataset published on Kaggle (not real personally identifiable students).
-- **File Location:** `data/raw/student_performance.csv` (preserved verbatim)
-- **File Size:** `28,012,365 bytes` (`26.71 MB`)
-- **SHA-256 Checksum:** `1f592eb3730fec886dd0c8c22783e5cd68e116b1482b663c197f3db98bd57be1`
-- **Total Rows:** `1,000,000` (0 duplicate `student_id` values)
-- **Columns:** `6` (0 missing values across all columns)
-
-### Schema & Verified Column Profile
-
-| Column | Inferred Type | Missing | Min | Max | Mean |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| `student_id` | `int` | 0 | 1 | 1,000,000 | 500,000.50 |
-| `weekly_self_study_hours` | `float` | 0 | 0.0 | 40.0 | 15.03 |
-| `attendance_percentage` | `float` | 0 | 50.0 | 100.0 | 84.71 |
-| `class_participation` | `float` | 0 | 0.0 | 10.0 | 5.99 |
-| `total_score` | `float` | 0 | 9.4 | 100.0 | 84.28 |
-| `grade` | `str` (`A`–`F`) | 0 | — | — | — |
-
-### Key Analytical Findings (Computed via Python `csv` & `math`)
-
-| Grade | Students | Share | Avg Score | Avg Study Hrs/Wk | Avg Attendance | Avg Participation |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **A** | 548,644 | 54.86% | 96.04 | 19.38 | 84.71% | 5.99 |
-| **B** | 258,174 | 25.82% | 77.95 | 12.12 | 84.70% | 5.99 |
-| **C** | 141,980 | 14.20% | 63.56 | 7.69 | 84.73% | 5.98 |
-| **D** | 44,998 | 4.50% | 49.38 | 3.76 | 84.72% | 5.99 |
-| **F** | 6,204 | 0.62% | 35.47 | 1.52 | 84.97% | 5.98 |
-
-- **Attendance Bands:** `< 75%` (at risk): **157,394** (15.74%) | `75%–89.9%`: **532,085** (53.21%) | `90%–100%`: **310,521** (31.05%)
-- **Pearson Correlation with `total_score`:**
-  - `weekly_self_study_hours`: **`r = +0.8122`** (strong positive correlation)
-  - `attendance_percentage`: **`r = -0.0010`** (near-zero linear correlation)
-  - `class_participation`: **`r = +0.0007`** (near-zero linear correlation)
-
-### How `csv` and `json` Work Together
-- `services/dataset_service.py` streams `data/raw/student_performance.csv` row-by-row with `csv.DictReader` and a Python generator (`yield`), keeping RAM usage low even on 1,000,000 rows.
-- Running full analysis saves the computed profile into `data/dataset_summary.json` so subsequent analytics views load instantaneously.
-- Filtered search results or individual Kaggle records can be exported cleanly to JSON files inside `data/exports/` (gitignored to keep the repo tidy).
-
----
-
-## 10. JSON Data Storage Explanation
+## 9. JSON Data Storage Explanation
 
 All application state is persisted inside `data/`:
 
-- **`data/raw/student_performance.csv`** – Original untouched Kaggle dataset (read-only).
-- **`data/dataset_summary.json`** – Cached statistical analysis generated from the raw CSV.
-- **`data/students.json`** – JSON array of managed student objects (`student_id`, `full_name`, `age`, `email`, `phone`, `course`, `year`, `registered_on`).
+- **`data/students.json`** – JSON array of student objects (`student_id`, `full_name`, `age`, `email`, `phone`, `course`, `year`, `registered_on`).
 - **`data/internships.json`** – JSON array of internship programs (includes `program_type` to restore `InternshipProgram` vs `StipendInternship`, skills list, and nested `enrollments` dictionary).
 - **`data/attendance.json`** – Nested JSON object mapping `student_id -> {YYYY-MM-DD: "Present" | "Absent" | "Late"}`.
 - **`data/performance.json`** – Nested JSON object mapping `student_id -> {subject_name: score}`.
@@ -247,7 +182,7 @@ All application state is persisted inside `data/`:
 
 ---
 
-## 11. Sample Menu & Outputs
+## 10. Sample Menu & Outputs
 
 ### Main Menu
 ```text
@@ -263,10 +198,9 @@ All application state is persisted inside `data/`:
   7. Marks and Performance Management
   8. Search Student by ID
   9. File Storage, Reports & Activity Log
- 10. Kaggle Dataset Explorer (1,000,000 Records)
   0. Exit
 --------------------------------------------------------------------
-  Enter your choice (0-10):
+  Enter your choice (0-9):
 ```
 
 ### Screenshots (Actual Execution Outputs)
@@ -277,12 +211,10 @@ All screenshots captured from live runs are saved inside `screenshots/`:
 - [Screenshot 2026-12-23 192928.png](screenshots/Screenshot%202026-12-23%20192928.png)
 - [Screenshot 2026-12-23 192940.png](screenshots/Screenshot%202026-12-23%20192940.png)
 - [Screenshot 2026-12-23 192946.png](screenshots/Screenshot%202026-12-23%20192946.png)
-- [Screenshot 2026-12-23 192952.png](screenshots/Screenshot%202026-12-23%20192952.png)
-- [Screenshot 2026-12-23 192957.png](screenshots/Screenshot%202026-12-23%20192957.png)
 
 ---
 
-## 12. Assignment Evaluation Rubric Mapping
+## 11. Assignment Evaluation Rubric Mapping
 
 | Evaluation Criteria | Max Marks | How Covered |
 | :--- | :---: | :--- |
@@ -298,9 +230,7 @@ All screenshots captured from live runs are saved inside `screenshots/`:
 
 ---
 
-## 13. Uploading to GitHub
-
-> **Note:** `data/raw/student_performance.csv` is **26.71 MB**, which fits under GitHub's 100 MB per-file limit. If your instructor prefers a lighter repo without committing the raw CSV, add `data/raw/*.csv` to `.gitignore` and include the Kaggle download link in this README.
+## 12. Uploading to GitHub
 
 ```bash
 cd Student_Internship_Management_System
