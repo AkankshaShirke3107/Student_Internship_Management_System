@@ -1,0 +1,30 @@
+{
+    "STU001": {
+        "Python Fundamentals": 92.0,
+        "OOP Concepts": 88.0,
+        "Data Structures": 90.0,
+        "Web Basics": 85.0,
+        "Project Lab": 95.0
+    },
+    "STU002": {
+        "Python Fundamentals": 84.0,
+        "OOP Concepts": 80.0,
+        "Data Structures": 78.0,
+        "Web Basics": 82.0,
+        "Project Lab": 86.0
+    },
+    "STU003": {
+        "Python Fundamentals": 68.0,
+        "OOP Concepts": 62.0,
+        "Data Structures": 71.0,
+        "Web Basics": 64.0,
+        "Project Lab": 70.0
+    },
+    "STU004": {
+        "Python Fundamentals": 76.0,
+        "OOP Concepts": 74.0,
+        "Data Structures": 79.0,
+        "Web Basics": 81.0,
+        "Project Lab": 78.0
+    }
+}

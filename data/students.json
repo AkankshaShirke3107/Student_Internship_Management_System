@@ -1,0 +1,82 @@
+[
+    {
+        "student_id": "STU001",
+        "full_name": "Yashvin Mehra",
+        "age": 21,
+        "email": "yashvin@gmail.com",
+        "phone": "8906778907",
+        "course": "Full Stack Development",
+        "year": 3,
+        "registered_on": "2026-11-10 10:15:00"
+    },
+    {
+        "student_id": "STU002",
+        "full_name": "Priya Deshmukh",
+        "age": 20,
+        "email": "priya.deshmukh@example.com",
+        "phone": "9823456781",
+        "course": "Python Programming",
+        "year": 2,
+        "registered_on": "2026-11-12 11:30:00"
+    },
+    {
+        "student_id": "STU003",
+        "full_name": "Rohan Patil",
+        "age": 22,
+        "email": "rohan.patil@example.com",
+        "phone": "9765432109",
+        "course": "Data Science",
+        "year": 4,
+        "registered_on": "2026-11-15 09:45:00"
+    },
+    {
+        "student_id": "STU004",
+        "full_name": "Sneha Joshi",
+        "age": 21,
+        "email": "sneha.joshi@example.com",
+        "phone": "9890123456",
+        "course": "Full Stack Development",
+        "year": 3,
+        "registered_on": "2026-11-18 14:20:00"
+    },
+    {
+        "student_id": "STU005",
+        "full_name": "Karan Mehta",
+        "age": 19,
+        "email": "karan.mehta@example.com",
+        "phone": "9123456789",
+        "course": "Web Development",
+        "year": 1,
+        "registered_on": "2026-11-20 16:05:00"
+    },
+    {
+        "student_id": "STU007",
+        "full_name": "Akanksha Shirke",
+        "age": 21,
+        "email": "akankshashriek3107@gmail.com",
+        "phone": "8093531393",
+        "course": "Python Programming",
+        "year": 4,
+        "registered_on": "2026-12-23 18:58:41"
+    },
+    {
+        "student_id": "STU009",
+        "full_name": "Sk.Dbl",
+        "age": 34,
+        "email": "kafblfvd@gmail.com",
+        "phone": "6758676999",
+        "course": "yulfcvk",
+        "year": 4,
+        "registered_on": "2026-12-23 19:24:30"
+    },
+    {
+        "student_id": "STU010",
+        "full_name": "Akanksha Shirke",
+        "age": 21,
+        "email": "akanksha@gmail.com",
+        "phone": "7890678906",
+        "course": "Python Programming",
+        "year": 4,
+        "registered_on": "2026-12-23 19:26:28"
+    }
+]

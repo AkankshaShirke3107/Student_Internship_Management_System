@@ -1,0 +1,59 @@
+[
+    {
+        "program_id": "INT001",
+        "program_type": "stipend",
+        "title": "Full Stack Python Internship",
+        "domain": "Full Stack Development",
+        "mentor_name": "Vikram Sharma",
+        "start_date": "2026-12-01",
+        "end_date": "2027-02-28",
+        "capacity": 20,
+        "skills": [
+            "Git",
+            "Html/Css",
+            "Python",
+            "Sql"
+        ],
+        "enrollments": {
+            "STU001": {
+                "enrolled_on": "2026-11-22",
+                "status": "In Progress"
+            },
+            "STU002": {
+                "enrolled_on": "2026-11-24",
+                "status": "In Progress"
+            },
+            "STU004": {
+                "enrolled_on": "2026-11-25",
+                "status": "Enrolled"
+            }
+        },
+        "stipend_amount": 8000.0
+    },
+    {
+        "program_id": "INT002",
+        "program_type": "standard",
+        "title": "Data Analytics & Python Lab",
+        "domain": "Data Science",
+        "mentor_name": "Meera Nair",
+        "start_date": "2026-12-10",
+        "end_date": "2027-02-10",
+        "capacity": 15,
+        "skills": [
+            "Data Analysis",
+            "Git",
+            "Python",
+            "Reporting"
+        ],
+        "enrollments": {
+            "STU002": {
+                "enrolled_on": "2026-11-26",
+                "status": "Enrolled"
+            },
+            "STU003": {
+                "enrolled_on": "2026-11-27",
+                "status": "In Progress"
+            }
+        }
+    }
+]
